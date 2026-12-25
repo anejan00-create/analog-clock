@@ -1,3 +1,4 @@
+
 package com.analogclock.app
 
 import android.app.Activity
@@ -6,7 +7,6 @@ import android.view.View
 import android.graphics.*
 import android.content.Context
 import java.util.Calendar
-import java.util.Locale
 import kotlin.math.*
 
 class MainActivity : Activity() {
@@ -21,11 +21,10 @@ class ClockView(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val calendar = Calendar.getInstance()
     private val backgroundBitmap: Bitmap =
-        BitmapFactory.decodeResource(resources,R.drawable.nature)
+        BitmapFactory.decodeResource(resources, R.drawable.nature)
 
     private val green = Color.rgb(10, 65, 43)
     private val gold = Color.rgb(218, 174, 85)
-    private val cream = Color.rgb(250, 244, 224)
 
     private val weekdays = arrayOf(
         "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه",
@@ -39,7 +38,7 @@ class ClockView(context: Context) : View(context) {
         val w = width.toFloat()
         val h = height.toFloat()
 
-        // تصویر برج قابوس در پس‌زمینه
+        // تصویر طبیعت در پس‌زمینه
         val src = Rect(0, 0, backgroundBitmap.width, backgroundBitmap.height)
         val scale = max(w / backgroundBitmap.width, h / backgroundBitmap.height)
         val bw = backgroundBitmap.width * scale
@@ -50,68 +49,59 @@ class ClockView(context: Context) : View(context) {
         )
         canvas.drawBitmap(backgroundBitmap, src, dst, paint)
 
-        // لایه تیره برای خوانایی نوشته‌ها
-        paint.color = Color.argb(105, 0, 20, 12)
+        // لایه تیره ملایم
+        paint.color = Color.argb(75, 0, 20, 12)
         canvas.drawRect(0f, 0f, w, h, paint)
 
         val radius = min(w * 0.475f, h * 0.30f)
         val cx = w / 2f
         val cy = h * 0.455f
 
-        drawWeekday(canvas, cx, cy - radius - 30f)
         drawClock(canvas, cx, cy, radius)
-        drawDates(canvas, cx, cy + radius + 42f)
+        drawWeekday(canvas, cx, cy - radius * 0.43f)
+        drawDates(canvas, cx, cy + radius * 0.32f)
 
         postInvalidateDelayed(500)
     }
 
     private fun drawWeekday(canvas: Canvas, cx: Float, y: Float) {
         val day = weekdays[calendar.get(Calendar.DAY_OF_WEEK) - 1]
-        drawText(
-            canvas, day, cx, y,
-            25f, gold, true
-        )
+        drawText(canvas, day, cx, y, 29f, gold, true)
     }
 
-    private fun drawClock(
-        canvas: Canvas,
-        cx: Float,
-        cy: Float,
-        r: Float
-    ) {
-        // سایه و قاب بیرونی
-        paint.color = Color.argb(150, 0, 0, 0)
-        paint.setShadowLayer(18f, 0f, 8f, Color.BLACK)
-        canvas.drawCircle(cx, cy, r + 10f, paint)
+    private fun drawClock(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+
+        // قاب بیرونی ضخیم و سایه‌دار
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 25f
+        paint.color = Color.BLACK
+        paint.setShadowLayer(16f, 0f, 7f, Color.BLACK)
+        canvas.drawCircle(cx, cy, r, paint)
         paint.clearShadowLayer()
 
         // قاب سبز
         paint.color = green
-        canvas.drawCircle(cx, cy, r + 8f, paint)
+        paint.strokeWidth = 21f
+        canvas.drawCircle(cx, cy, r, paint)
 
         // حاشیه طلایی
         paint.color = gold
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 5f
-        canvas.drawCircle(cx, cy, r + 5f, paint)
-        paint.style = Paint.Style.FILL
-
-        // صفحه ساعت
-        paint.color = cream
-        canvas.drawCircle(cx, cy, r, paint)
+        paint.strokeWidth = 8f
+        canvas.drawCircle(cx, cy, r + 10f, paint)
 
         // حلقه داخلی
         paint.color = gold
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2f
-        canvas.drawCircle(cx, cy, r - 9f, paint)
+        paint.strokeWidth = 2.5f
+        canvas.drawCircle(cx, cy, r - 12f, paint)
         paint.style = Paint.Style.FILL
+
+        // صفحه ساعت شفاف است؛ تصویر طبیعت دیده می‌شود
 
         // خط‌های دقیقه و ساعت
         for (i in 0 until 60) {
             val angle = Math.toRadians(i * 6.0 - 90.0)
-            val outer = r * 0.91f
-            val inner = if (i % 5 == 0) r * 0.80f else r * 0.86f
+            val outer = r * 0.89f
+            val inner = if (i % 5 == 0) r * 0.78f else r * 0.84f
 
             val x1 = cx + cos(angle).toFloat() * inner
             val y1 = cy + sin(angle).toFloat() * inner
@@ -119,15 +109,18 @@ class ClockView(context: Context) : View(context) {
             val y2 = cy + sin(angle).toFloat() * outer
 
             paint.color = if (i % 5 == 0) green else gold
-            paint.strokeWidth = if (i % 5 == 0) 4f else 1.5f
+            paint.strokeWidth = if (i % 5 == 0) 4f else 1.8f
             canvas.drawLine(x1, y1, x2, y2, paint)
         }
 
-        // اعداد ساعت
+        // اعداد ساعت؛ فضای روز و تاریخ محفوظ می‌ماند
         for (i in 1..12) {
+            if (i == 5 || i == 6 || i == 7) continue
+
             val angle = Math.toRadians(i * 30.0 - 90.0)
             val x = cx + cos(angle).toFloat() * r * 0.68f
             val y = cy + sin(angle).toFloat() * r * 0.68f
+
             drawText(canvas, i.toString(), x, y + 9f, r * 0.105f, green, true)
         }
 
@@ -152,7 +145,7 @@ class ClockView(context: Context) : View(context) {
         drawHand(canvas, cx, cy, secondValue * 6f - 90f,
             r * 0.76f, 2f, Color.rgb(165, 35, 25))
 
-        // مرکز طلایی
+        // مرکز ساعت
         paint.color = gold
         canvas.drawCircle(cx, cy, 10f, paint)
         paint.color = green
@@ -160,13 +153,9 @@ class ClockView(context: Context) : View(context) {
     }
 
     private fun drawHand(
-        canvas: Canvas,
-        cx: Float,
-        cy: Float,
-        degrees: Float,
-        length: Float,
-        thickness: Float,
-        color: Int
+        canvas: Canvas, cx: Float, cy: Float,
+        degrees: Float, length: Float,
+        thickness: Float, color: Int
     ) {
         val angle = Math.toRadians(degrees.toDouble())
         val x = cx + cos(angle).toFloat() * length
@@ -188,34 +177,32 @@ class ClockView(context: Context) : View(context) {
 
         val shamsiText =
             "شمسی: ${persian(jalali[0])}/${persian2(jalali[1])}/${persian2(jalali[2])}"
-
         val hijriText =
             "قمری: ${persian(hijri[0])}/${persian2(hijri[1])}/${persian2(hijri[2])}"
-
         val gregorianText =
             "میلادی: ${gy}/${gm.toString().padStart(2, '0')}/${gd.toString().padStart(2, '0')}"
 
-        drawText(canvas, shamsiText, cx, startY, 18f, green, true)
-        drawText(canvas, hijriText, cx, startY + 36f, 18f, green, true)
-        drawText(canvas, gregorianText, cx, startY + 72f, 17f, green, true)
+        drawText(canvas, shamsiText, cx, startY, 20f, gold, true)
+        drawText(canvas, hijriText, cx, startY + 29f, 20f, gold, true)
+        drawText(canvas, gregorianText, cx, startY + 58f, 18f, gold, true)
     }
 
     private fun drawText(
-        canvas: Canvas,
-        text: String,
-        x: Float,
-        y: Float,
-        size: Float,
-        color: Int,
-        bold: Boolean
+        canvas: Canvas, text: String, x: Float, y: Float,
+        size: Float, color: Int, bold: Boolean
     ) {
         paint.color = color
         paint.textSize = size
-        paint.typeface = if (bold) Typeface.create(
-            "sans-serif", Typeface.BOLD
-        ) else Typeface.DEFAULT
+        paint.typeface = if (bold) {
+            Typeface.create("sans-serif", Typeface.BOLD)
+        } else {
+            Typeface.DEFAULT
+        }
         paint.textAlign = Paint.Align.CENTER
+        paint.style = Paint.Style.FILL
+        paint.setShadowLayer(3f, 1f, 2f, Color.BLACK)
         canvas.drawText(text, x, y, paint)
+        paint.clearShadowLayer()
     }
 
     private fun persian(number: Int): String =
@@ -226,7 +213,7 @@ class ClockView(context: Context) : View(context) {
     private fun persian2(number: Int): String =
         persian(number).padStart(2, '۰')
 
-    // تبدیل تاریخ میلادی به شمسی
+    // تبدیل میلادی به شمسی
     private fun gregorianToJalali(gy0: Int, gm: Int, gd: Int): IntArray {
         val gDays = intArrayOf(
             0, 31, 59, 90, 120, 151,
@@ -237,11 +224,11 @@ class ClockView(context: Context) : View(context) {
         val gd0 = gd - 1
 
         var dayNo = 365 * gy + (gy + 3) / 4 -
-                (gy + 99) / 100 + (gy + 399) / 400
+            (gy + 99) / 100 + (gy + 399) / 400
 
         dayNo += gDays[gm0] + gd0
         if (gm0 > 1 && (gy0 % 4 == 0 &&
-                    (gy0 % 100 != 0 || gy0 % 400 == 0))) {
+            (gy0 % 100 != 0 || gy0 % 400 == 0))) {
             dayNo++
         }
 
@@ -266,27 +253,28 @@ class ClockView(context: Context) : View(context) {
             jm = 7 + (jDay - 186) / 30
             jd = 1 + (jDay - 186) % 30
         }
+
         return intArrayOf(jy, jm, jd)
     }
 
-    // تبدیل تقریبی به تقویم قمری جدولی، بدون نیاز به اینترنت
+    // تبدیل تقریبی به قمری جدولی، بدون اینترنت
     private fun gregorianToHijri(gy: Int, gm: Int, gd: Int): IntArray {
         val a = (14 - gm) / 12
         val y = gy + 4800 - a
         val m = gm + 12 * a - 3
         val jd = gd + (153 * m + 2) / 5 +
-                365 * y + y / 4 - y / 100 + y / 400 - 32045
+            365 * y + y / 4 - y / 100 + y / 400 - 32045
 
         var l = jd - 1948440 + 10632
         val n = (l - 1) / 10631
         l = l - 10631 * n + 354
 
         val j = ((10985 - l) / 5316) *
-                ((50 * l) / 17719) +
-                (l / 5670) * ((43 * l) / 15238)
+            ((50 * l) / 17719) +
+            (l / 5670) * ((43 * l) / 15238)
 
         l = l - ((30 - j) / 15) * ((17719 * j) / 50) -
-                (j / 16) * ((15238 * j) / 43) + 29
+            (j / 16) * ((15238 * j) / 43) + 29
 
         val month = (24 * l) / 709
         val day = l - (709 * month) / 24
