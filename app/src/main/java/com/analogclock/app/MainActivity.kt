@@ -21,7 +21,7 @@ class ClockView(context: Context) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val calendar = Calendar.getInstance()
     private val backgroundBitmap: Bitmap =
-        BitmapFactory.decodeResource(resources, R.drawable.gonbad)
+        BitmapFactory.decodeResource(resources,R.drawable.nature)
 
     private val green = Color.rgb(10, 65, 43)
     private val gold = Color.rgb(218, 174, 85)
@@ -54,7 +54,7 @@ class ClockView(context: Context) : View(context) {
         paint.color = Color.argb(105, 0, 20, 12)
         canvas.drawRect(0f, 0f, w, h, paint)
 
-        val radius = min(w * 0.405f, h * 0.285f)
+        val radius = min(w * 0.475f, h * 0.30f)
         val cx = w / 2f
         val cy = h * 0.455f
 
