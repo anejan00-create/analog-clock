@@ -185,25 +185,27 @@ class ClockView(context: Context) : View(context) {
         paint.style = Paint.Style.FILL
     }
 
-    private fun drawDates(canvas: Canvas, cx: Float, startY: Float) {
-        val gy = calendar.get(Calendar.YEAR)
-        val gm = calendar.get(Calendar.MONTH) + 1
-        val gd = calendar.get(Calendar.DAY_OF_MONTH)
+    
+    
+private fun drawDates(canvas: Canvas, cx: Float, startY: Float) {
+    val gy = calendar.get(Calendar.YEAR)
+    val gm = calendar.get(Calendar.MONTH) + 1
+    val gd = calendar.get(Calendar.DAY_OF_MONTH)
 
-        val jalali = gregorianToJalali(gy, gm, gd)
-        val hijri = gregorianToHijri(gy, gm, gd)
+    val jalali = gregorianToJalali(gy, gm, gd)
+    val hijri = gregorianToHijri(gy, gm, gd)
 
-        val shamsiText =
-            "شمسی: ${persian(jalali[0])}/${persian2(jalali[1])}/${persian2(jalali[2])}"
-        val hijriText =
-            "قمری: ${persian(hijri[0])}/${persian2(hijri[1])}/${persian2(hijri[2])}"
-        val gregorianText =
-            "میلادی: ${gy}/${gm.toString().padStart(2, '0')}/${gd.toString().padStart(2, '0')}"
+    val shamsiText =
+        "شمسی: ${persian(jalali[0])}/${persian2(jalali[1])}/${persian2(jalali[2])}"
+    val hijriText =
+        "قمری: ${persian(hijri[0])}/${persian2(hijri[1])}/${persian2(hijri[2])}"
+    val gregorianText =
+        "میلادی: ${gy}/${gm.toString().padStart(2, '0')}/${gd.toString().padStart(2, '0')}"
 
-        drawText(canvas, shamsiText, cx, startY, 24f, gold, true)
-        drawText(canvas, hijriText, cx, startY + 35f, 24f, gold, true)
-        drawText(canvas, gregorianText, cx, startY + 70f, 22f, numberColor, true)
-    }
+    drawText(canvas, shamsiText, cx, startY, 28f, numberColor, true)
+    drawText(canvas, hijriText, cx, startY + 38f, 28f, numberColor, true)
+    drawText(canvas, gregorianText, cx, startY + 76f, 22f, numberColor, true)
+}
 
     private fun drawText(
         canvas: Canvas, text: String, x: Float, y: Float,
