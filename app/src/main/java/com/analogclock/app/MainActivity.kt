@@ -195,9 +195,9 @@ class ClockView(context: Context) : View(context) {
         val gregorianText =
             "میلادی: ${gy}/${gm.toString().padStart(2, '0')}/${gd.toString().padStart(2, '0')}"
 
-        drawText(canvas, shamsiText, cx, startY, 18f, Color.WHITE, true)
-        drawText(canvas, hijriText, cx, startY + 36f, 18f, Color.WHITE, true)
-        drawText(canvas, gregorianText, cx, startY + 72f, 17f, gold, true)
+        drawText(canvas, shamsiText, cx, startY, 18f, Color.green, true)
+        drawText(canvas, hijriText, cx, startY + 36f, 18f, Color.green, true)
+        drawText(canvas, gregorianText, cx, startY + 72f, 17f, green, true)
     }
 
     private fun drawText(
