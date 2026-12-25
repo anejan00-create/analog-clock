@@ -166,27 +166,45 @@ class ClockView(context: Context) : View(context) {
         paint.clearShadowLayer()
     }
 
-    private fun drawHand(
-        canvas: Canvas, cx: Float, cy: Float,
-        degrees: Float, length: Float,
-        thickness: Float, color: Int
-    ) {
-        val angle = Math.toRadians(degrees.toDouble())
-        val x = cx + cos(angle).toFloat() * length
-        val y = cy + sin(angle).toFloat() * length
+    
+private fun drawHand(
+    canvas: Canvas, cx: Float, cy: Float,
+    degrees: Float, length: Float,
+    thickness: Float, color: Int
+) {
+    val angle = Math.toRadians(degrees.toDouble())
+    val x = cx + cos(angle).toFloat() * length
+    val y = cy + sin(angle).toFloat() * length
 
-        paint.color = color
+    paint.style = Paint.Style.STROKE
+    paint.strokeCap = Paint.Cap.ROUND
+
+    if (color == green) {
+        // بدنه مشکی عقربه
+        paint.color = Color.BLACK
         paint.strokeWidth = thickness
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.style = Paint.Style.STROKE
         paint.setShadowLayer(3f, 1f, 2f, Color.BLACK)
         canvas.drawLine(cx, cy, x, y, paint)
         paint.clearShadowLayer()
-        paint.style = Paint.Style.FILL
+
+        // نوار سبز شب‌نما در وسط
+        paint.color = Color.rgb(100, 255, 125)
+        paint.strokeWidth = max(2.5f, thickness * 0.38f)
+        paint.setShadowLayer(9f, 0f, 0f, Color.rgb(70, 255, 100))
+        canvas.drawLine(cx, cy, x, y, paint)
+        paint.clearShadowLayer()
+    } else {
+        // عقربه ثانیه قرمز
+        paint.color = color
+        paint.strokeWidth = thickness
+        paint.setShadowLayer(3f, 1f, 2f, Color.BLACK)
+        canvas.drawLine(cx, cy, x, y, paint)
+        paint.clearShadowLayer()
     }
 
-    
-    
+    paint.style = Paint.Style.FILL
+}
+
 private fun drawDates(canvas: Canvas, cx: Float, startY: Float) {
     val gy = calendar.get(Calendar.YEAR)
     val gm = calendar.get(Calendar.MONTH) + 1
